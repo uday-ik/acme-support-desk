@@ -4,7 +4,7 @@ Every task in this repo, in order. For each one: the goal, a plain-language way 
 prompt to give Claude Code, what you should see, how to check it yourself, and the checkpoint that holds
 the answer.
 
-- Work in **`my-acme/`** (see [Quick start](README.md#quick-start-in-class)), opened as its **own** folder in
+- Work in **`my-acme/`** (see [Local setup](README.md#local-setup-step-by-step)), opened as its **own** folder in
   VS Code, with a fresh Claude Code session started there.
 - Prompts are written to be pasted as they are. Claude's wording will differ from run to run; the checks
   tell you whether you got there.

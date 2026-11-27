@@ -37,38 +37,57 @@ in-memory H2 database that is filled with demo tickets every time the app starts
 | `GET /api/agents`, `GET /api/agents/{id}` | Support agents |
 | `GET /api/tickets/overdue` | **Doesn't exist yet. That's ticket ACME-142, your job in M8.** Today it returns 400 |
 
-## Prerequisites (do these before class: about 10 minutes)
+## Prerequisites
 
-1. **JDK 21** ([Temurin](https://adoptium.net)). Check with `java -version`. No Maven install is needed:
-   the repo's Maven wrapper (`mvnw`) downloads it.
-2. **Claude Code**: `claude --version`.
-3. **Warm the Maven cache once.** The first build downloads about 100 MB, too slow to do live in class:
-   ```bash
-   cd checkpoints/00-start/code
-   ./mvnw test           # Windows: .\mvnw.cmd test
-   ```
-   You should see `Tests run: 11, Failures: 0` and `BUILD SUCCESS`.
-4. Optional: the VS Code extension **Markdown Preview Mermaid Support**, to see the diagrams you'll generate.
+| What | Get it | Check it |
+|---|---|---|
+| **JDK 21** | [Temurin 21](https://adoptium.net/temurin/releases/?version=21). On Windows, tick *Set JAVA_HOME* in the installer | `java -version` shows 21 (newer also works) |
+| **Claude Code**, signed in | [VS Code extension](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) or the [terminal install](https://code.claude.com/docs/en/quickstart) | `claude --version`, then `claude` shows a prompt without asking you to log in |
+| **git** | [git-scm.com](https://git-scm.com/downloads) | `git --version` |
+| **VS Code** + **Markdown Preview Mermaid Support** | [VS Code](https://code.visualstudio.com), [the extension](https://marketplace.visualstudio.com/items?itemName=bierner.markdown-mermaid) | The diagrams you generate in M7 render in the preview (Ctrl+Shift+V) |
 
-## Quick start (in class)
+No Maven install is needed: the repo's Maven wrapper (`mvnw`) downloads it.
 
-From the root of this repo, make your working copy:
+## Local setup, step by step
 
+About 10 minutes, mostly waiting for the first download. Do steps 1 and 2 **before class**.
+
+**1. Get the repo.** From the folder where you keep your projects (the one that also holds
+`fde-interview-coach`, not inside it):
+```bash
+git clone https://github.com/uday-ik/acme-support-desk.git
+cd acme-support-desk
+```
+
+**2. Warm the Maven cache once.** The first build downloads Maven and about 100 MB of libraries, too slow to
+do live in class:
+```bash
+cd checkpoints/00-start/code
+./mvnw test                      # Windows: .\mvnw.cmd test
+cd ../../..                      # back to the repo root
+```
+You should see `Tests run: 11, Failures: 0` and `BUILD SUCCESS`.
+
+**3. Make your working copy, `my-acme`,** from the repo root. The original in `checkpoints/` stays untouched
+as a backup, and `my-acme/` is gitignored by this repo.
 ```bash
 cp -r checkpoints/00-start/code my-acme                       # macOS/Linux
 Copy-Item -Recurse checkpoints\00-start\code my-acme          # Windows (PowerShell)
 ```
 
-Then **open `my-acme/` as its own folder in VS Code** and start a fresh Claude Code session there. Claude
-should see only the client's code, nothing else. `my-acme/` is gitignored.
-
-Give it its own git history so you can see and undo changes:
+**4. Give it its own git history,** so `git status` and `git diff` show exactly what Claude changes:
 ```bash
 cd my-acme
-git init
+git init -b main
 git add -A
 git commit -m "Client code as received"
 ```
+
+**5. Open `my-acme/` as its own folder in VS Code** (File > Open Folder) and start a fresh Claude Code
+session there. Claude should see only the client's code, nothing else, as on a real engagement.
+
+Optional: `./mvnw spring-boot:run` (Windows: `.\mvnw.cmd spring-boot:run`) starts the service; open
+http://localhost:8080/api/tickets to see the eight demo tickets as JSON, then stop it with Ctrl+C.
 
 ## What to do
 
@@ -83,6 +102,30 @@ see, how to check it yourself, and the checkpoint with the answer.
 
 After class, the Week 1 assignment is in its own repo, **[quickbasket-assignment](https://github.com/uday-ik/quickbasket-assignment)**: a different
 client codebase (also Java + Spring Boot) that you understand with the same habits, then answer questions about.
+
+## For instructors: rehearse Part B end to end
+
+Every Part B prompt was run through Claude Code on a fresh copy of `00-start` before the first session; the
+steps in TASKS.md are the ones that worked. To prepare:
+
+1. **Do the local setup above**, plus Part A's setup in the
+   [fde-interview-coach README](https://github.com/uday-ik/fde-interview-coach#local-setup-step-by-step).
+2. **Run every task in [TASKS.md](TASKS.md), in order, in `my-acme`.** After each module, compare with its
+   checkpoint (commands below). Claude's wording will differ; compare the substance.
+3. **Know the slow moments.** The first M6 answer takes about 4 minutes (Claude reads the whole repo first).
+   The M7 subagent map takes about 7. Use the waits to show the folder tree.
+4. **Pre-approve the test command.** The first time Claude runs `mvnw` in M8 it asks for permission. Choose
+   "Yes, and don't ask again" so the build-and-test loop doesn't stall. Short on time? Tell Claude to run the
+   tests after the last task only.
+5. **Reset `my-acme` between rehearsals:**
+   ```bash
+   git reset --hard $(git rev-list --max-parents=0 HEAD)     # back to "Client code as received"
+   git clean -fd                                             # removes docs/, specs/, CLAUDE.md and new classes
+   ```
+   The same lines work in PowerShell. Delete `.claude/settings.local.json` too if you want the permission
+   prompts to appear again (it's gitignored, so `git clean -fd` keeps it).
+
+Timings from the rehearsal run: M6 about 20 min, M7 about 20, M8 about 30.
 
 ## What a good solution gets right
 
@@ -102,8 +145,8 @@ the `{id}` of `GET /api/tickets/{id}`. The new endpoint must be mapped explicitl
 ## Check your solution against the answer key
 
 ```bash
-# from my-acme/
-./mvnw test                     # after M8: about 17 tests (answer key: 17), Failures: 0   (Windows: .\mvnw.cmd test)
+# from my-acme/ (Windows: .\mvnw.cmd instead of ./mvnw)
+./mvnw test                     # after M8: about 17 tests (answer key: 17), Failures: 0
 ./mvnw spring-boot:run          # then open http://localhost:8080/api/tickets/overdue
 ```
 The demo data gives exactly **three** overdue tickets, most overdue first: id 5 "How do I rotate my API key?"
