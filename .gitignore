@@ -1,0 +1,9 @@
+# Your working copy (Part B): never commit it
+my-acme/
+
+# Build output and editor files
+target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
